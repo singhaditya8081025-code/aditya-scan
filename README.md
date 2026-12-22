@@ -28,7 +28,7 @@ python3 --version
 The repo ships an installer that sets up the dependency and a global `aditya-scan` command:
 
 ```bash
-git clone https://github.com/<your-username>/aditya-scan.git && cd aditya-scan && bash install_kali.sh
+git clone https://github.com/singhaditya8081025-code/aditya-scan.git && cd aditya-scan && bash install_kali.sh
 ```
 
 After it finishes you can run `aditya-scan ...` from any terminal. If `~/.local/bin`
@@ -41,7 +41,7 @@ isn't on your `PATH`, the installer prints the line to add to `~/.zshrc` / `~/.b
 ### macOS
 
 ```bash
-git clone https://github.com/<your-username>/aditya-scan.git
+git clone https://github.com/singhaditya8081025-code/aditya-scan.git
 cd aditya-scan
 python3 -m pip install -r requirements.txt
 python3 aditya_scan.py --help
@@ -52,7 +52,7 @@ python3 aditya_scan.py --help
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/<your-username>/aditya-scan.git
+git clone https://github.com/singhaditya8081025-code/aditya-scan.git
 cd aditya-scan
 py -m pip install -r requirements.txt
 py aditya_scan.py --help
@@ -63,7 +63,7 @@ Use `py` (or `python`) instead of `python3` in every command below.
 ### Any OS — isolated virtualenv (cleanest)
 
 ```bash
-git clone https://github.com/<your-username>/aditya-scan.git
+git clone https://github.com/singhaditya8081025-code/aditya-scan.git
 cd aditya-scan
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
