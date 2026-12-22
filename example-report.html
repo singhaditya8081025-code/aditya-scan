@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aditya Scan — 127.0.0.1:8072</title>
+<style>
+ :root{color-scheme:light dark}
+ *{box-sizing:border-box}
+ body{font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;color:#1b1f24;background:#f6f7f9}
+ header{background:#0f1720;color:#e9eef5;padding:28px 32px}
+ header h1{margin:0 0 4px;font-size:22px}
+ header .meta{color:#9fb0c3;font-size:13px}
+ .wrap{max-width:1200px;margin:0 auto;padding:24px 32px}
+ .cards{display:flex;gap:12px;flex-wrap:wrap;margin:-40px 0 24px}
+ .card{background:#fff;border-top:4px solid;border-radius:10px;padding:14px 20px;min-width:96px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+ .card .n{font-size:28px;font-weight:700} .card .l{font-size:12px;color:#5b6572;text-transform:uppercase;letter-spacing:.04em}
+ table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+ th,td{text-align:left;padding:10px 12px;vertical-align:top;border-bottom:1px solid #eceef1;font-size:13px}
+ th{background:#f0f2f5;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#5b6572}
+ .pill{color:#fff;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+ .title{font-weight:600;max-width:220px} .conf{font-weight:400;color:#8a94a0;font-size:11px}
+ .url a{color:#2563c9;text-decoration:none;word-break:break-all} .ev,.rem{max-width:300px;color:#39424d}
+ .notice{background:#fff8e6;border:1px solid #f0d58a;border-radius:8px;padding:12px 16px;margin:18px 0;font-size:13px}
+ ul.pg{columns:2;font-size:12px;color:#5b6572} footer{color:#8a94a0;font-size:12px;padding:20px 32px;text-align:center}
+ @media (prefers-color-scheme:dark){body{background:#10141a;color:#dce3ea}.card,table{background:#1a2029}th{background:#222a35;color:#9fb0c3}td{border-color:#273040}.notice{background:#2a2410;border-color:#5a4d1e}}
+</style></head><body>
+<header>
+ <h1>Aditya Scan — OWASP Top 10 Report</h1>
+ <div class="meta"><b>Target:</b> http://127.0.0.1:8072 &nbsp;·&nbsp; <b>Generated:</b> 2026-12-22 21:47 UTC
+ &nbsp;·&nbsp; <b>Pages crawled:</b> 4 &nbsp;·&nbsp; <b>Findings:</b> 17</div>
+</header>
+<div class="wrap">
+ <div class="cards"><div class="card" style="border-color:#b3123a"><div class="n" style="color:#b3123a">3</div><div class="l">Critical</div></div><div class="card" style="border-color:#e8512a"><div class="n" style="color:#e8512a">3</div><div class="l">High</div></div><div class="card" style="border-color:#e0a400"><div class="n" style="color:#e0a400">4</div><div class="l">Medium</div></div><div class="card" style="border-color:#3a86c8"><div class="n" style="color:#3a86c8">4</div><div class="l">Low</div></div><div class="card" style="border-color:#6b7280"><div class="n" style="color:#6b7280">3</div><div class="l">Info</div></div></div>
+ <div class="notice"><b>Authorization:</b> Confirmed via --authorized flag for 127.0.0.1:8072 at 2026-12-22 21:47 UTC.<br>
+ <b>Scan mode:</b> Unauthenticated scan<br>
+ This report is from an automated, non-intrusive black-box pass. Confirm each finding manually before acting,
+ and remember A04/A09/A10 need manual review.</div>
+ <table>
+  <thead><tr><th>#</th><th>Severity</th><th>OWASP</th><th>Finding</th><th>Location</th><th>Evidence</th><th>Remediation</th></tr></thead>
+  <tbody>
+        <tr class="sev-critical">
+          <td>1</td>
+          <td><span class="pill" style="background:#b3123a">Critical</span></td>
+          <td>A01:2021 – Broken Access Control</td>
+          <td class="title">Path traversal / Local File Inclusion<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/view?file=..%2F..%2F..%2F..%2F..%2F..%2F..%2F..%2Fetc%2Fpasswd">http://127.0.0.1:8072/view?file=..%2F..%2F..%2F..%2F..%2F..%2F..%2F..%2Fetc%2Fpasswd</a></td>
+          <td class="ev">Parameter &#x27;file&#x27;: payload ../../../../../../../../etc/passwd returned OS file contents (e.g. /etc/passwd or win.ini).</td>
+          <td class="rem">Never build file paths from input; use allowlists and canonicalise paths.</td>
+        </tr>
+        <tr class="sev-critical">
+          <td>2</td>
+          <td><span class="pill" style="background:#b3123a">Critical</span></td>
+          <td>A03:2021 – Injection</td>
+          <td class="title">OS command injection<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/ping?host=1%3Bid">http://127.0.0.1:8072/ping?host=1%3Bid</a></td>
+          <td class="ev">Parameter &#x27;host&#x27;: payload &#x27;;id&#x27; executed a shell command (output of id/whoami/type seen in the response).</td>
+          <td class="rem">Never pass input to a shell; use safe APIs and strict allowlists.</td>
+        </tr>
+        <tr class="sev-critical">
+          <td>3</td>
+          <td><span class="pill" style="background:#b3123a">Critical</span></td>
+          <td>A03:2021 – Injection</td>
+          <td class="title">Blind SQL injection (boolean-based)<div class="conf">Tentative</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/item?id=1%27+AND+%271%27%3D%272">http://127.0.0.1:8072/item?id=1%27+AND+%271%27%3D%272</a></td>
+          <td class="ev">Parameter &#x27;id&#x27;: TRUE and FALSE conditions return different responses (baseline 144, true 144, false 39 bytes).</td>
+          <td class="rem">Use parameterised queries; never concatenate input into SQL.</td>
+        </tr>
+        <tr class="sev-high">
+          <td>4</td>
+          <td><span class="pill" style="background:#e8512a">High</span></td>
+          <td>A02:2021 – Cryptographic Failures</td>
+          <td class="title">Site served over plaintext HTTP<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072">http://127.0.0.1:8072</a></td>
+          <td class="ev">The target base URL uses http://, so traffic is unencrypted.</td>
+          <td class="rem">Serve the whole site over HTTPS and redirect HTTP to HTTPS.</td>
+        </tr>
+        <tr class="sev-high">
+          <td>5</td>
+          <td><span class="pill" style="background:#e8512a">High</span></td>
+          <td>A03:2021 – Injection</td>
+          <td class="title">Reflected XSS (unencoded input reflection)<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/ping?host=%22%3E%3Csvg%2Fonload%3D1%3Eowaspscan7x9z">http://127.0.0.1:8072/ping?host=%22%3E%3Csvg%2Fonload%3D1%3Eowaspscan7x9z</a></td>
+          <td class="ev">Parameter &#x27;host&#x27; reflected the payload unencoded in the response.</td>
+          <td class="rem">Context-encode all output and validate input; add a Content-Security-Policy.</td>
+        </tr>
+        <tr class="sev-high">
+          <td>6</td>
+          <td><span class="pill" style="background:#e8512a">High</span></td>
+          <td>A03:2021 – Injection</td>
+          <td class="title">Reflected XSS (unencoded input reflection)<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/view?file=%22%3E%3Csvg%2Fonload%3D1%3Eowaspscan7x9z">http://127.0.0.1:8072/view?file=%22%3E%3Csvg%2Fonload%3D1%3Eowaspscan7x9z</a></td>
+          <td class="ev">Parameter &#x27;file&#x27; reflected the payload unencoded in the response.</td>
+          <td class="rem">Context-encode all output and validate input; add a Content-Security-Policy.</td>
+        </tr>
+        <tr class="sev-medium">
+          <td>7</td>
+          <td><span class="pill" style="background:#e0a400">Medium</span></td>
+          <td>A02:2021 – Cryptographic Failures</td>
+          <td class="title">HTTP not redirected to HTTPS<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/">http://127.0.0.1:8072/</a></td>
+          <td class="ev">http:// returned 200 without redirecting to https://.</td>
+          <td class="rem">Force a 301 redirect from HTTP to HTTPS on every path.</td>
+        </tr>
+        <tr class="sev-medium">
+          <td>8</td>
+          <td><span class="pill" style="background:#e0a400">Medium</span></td>
+          <td>A05:2021 – Security Misconfiguration</td>
+          <td class="title">Missing Content-Security-Policy header<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/">http://127.0.0.1:8072/</a></td>
+          <td class="ev">Response header &#x27;content-security-policy&#x27; not present.</td>
+          <td class="rem">Add a Content-Security-Policy to mitigate XSS and data injection.</td>
+        </tr>
+        <tr class="sev-medium">
+          <td>9</td>
+          <td><span class="pill" style="background:#e0a400">Medium</span></td>
+          <td>A05:2021 – Security Misconfiguration</td>
+          <td class="title">Missing clickjacking protection (X-Frame-Options / frame-ancestors)<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/">http://127.0.0.1:8072/</a></td>
+          <td class="ev">Response header &#x27;x-frame-options&#x27; not present.</td>
+          <td class="rem">Set X-Frame-Options: DENY or a CSP frame-ancestors directive.</td>
+        </tr>
+        <tr class="sev-medium">
+          <td>10</td>
+          <td><span class="pill" style="background:#e0a400">Medium</span></td>
+          <td>A05:2021 – Security Misconfiguration</td>
+          <td class="title">GraphQL introspection enabled<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/graphql">http://127.0.0.1:8072/graphql</a></td>
+          <td class="ev">The GraphQL endpoint answered an introspection query, exposing the full schema.</td>
+          <td class="rem">Disable introspection in production and require auth on the GraphQL endpoint.</td>
+        </tr>
+        <tr class="sev-low">
+          <td>11</td>
+          <td><span class="pill" style="background:#3a86c8">Low</span></td>
+          <td>A05:2021 – Security Misconfiguration</td>
+          <td class="title">Missing X-Content-Type-Options header<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/">http://127.0.0.1:8072/</a></td>
+          <td class="ev">Response header &#x27;x-content-type-options&#x27; not present.</td>
+          <td class="rem">Set X-Content-Type-Options: nosniff.</td>
+        </tr>
+        <tr class="sev-low">
+          <td>12</td>
+          <td><span class="pill" style="background:#3a86c8">Low</span></td>
+          <td>A05:2021 – Security Misconfiguration</td>
+          <td class="title">Missing Referrer-Policy header<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/">http://127.0.0.1:8072/</a></td>
+          <td class="ev">Response header &#x27;referrer-policy&#x27; not present.</td>
+          <td class="rem">Set Referrer-Policy (e.g. strict-origin-when-cross-origin).</td>
+        </tr>
+        <tr class="sev-low">
+          <td>13</td>
+          <td><span class="pill" style="background:#3a86c8">Low</span></td>
+          <td>A05:2021 – Security Misconfiguration</td>
+          <td class="title">Missing Permissions-Policy header<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/">http://127.0.0.1:8072/</a></td>
+          <td class="ev">Response header &#x27;permissions-policy&#x27; not present.</td>
+          <td class="rem">Set a Permissions-Policy to restrict powerful browser features.</td>
+        </tr>
+        <tr class="sev-low">
+          <td>14</td>
+          <td><span class="pill" style="background:#3a86c8">Low</span></td>
+          <td>A06:2021 – Vulnerable and Outdated Components</td>
+          <td class="title">Technology/version disclosure via Server header<div class="conf">Firm</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072/">http://127.0.0.1:8072/</a></td>
+          <td class="ev">Server: BaseHTTP/0.6 Python/3.14.4</td>
+          <td class="rem">Suppress or genericise version banners to slow down targeted attacks.</td>
+        </tr>
+        <tr class="sev-info">
+          <td>15</td>
+          <td><span class="pill" style="background:#6b7280">Info</span></td>
+          <td>A04:2021 – Insecure Design</td>
+          <td class="title">Insecure Design — requires manual review<div class="conf">Tentative</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072">http://127.0.0.1:8072</a></td>
+          <td class="ev">Business-logic flaws, missing rate limiting, and weak workflows can&#x27;t be found by a black-box scanner. Review authentication flows, password reset, and critical transactions by hand.</td>
+          <td class="rem">Covered by manual testing, not this automated pass.</td>
+        </tr>
+        <tr class="sev-info">
+          <td>16</td>
+          <td><span class="pill" style="background:#6b7280">Info</span></td>
+          <td>A09:2021 – Security Logging and Monitoring Failures</td>
+          <td class="title">Security Logging &amp; Monitoring — requires internal review<div class="conf">Tentative</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072">http://127.0.0.1:8072</a></td>
+          <td class="ev">Whether attacks are logged and alerted on cannot be judged from outside. Confirm logging, alerting and retention with the ops/security team.</td>
+          <td class="rem">Covered by manual testing, not this automated pass.</td>
+        </tr>
+        <tr class="sev-info">
+          <td>17</td>
+          <td><span class="pill" style="background:#6b7280">Info</span></td>
+          <td>A10:2021 – Server-Side Request Forgery (SSRF)</td>
+          <td class="title">SSRF — requires authenticated / parameter review<div class="conf">Tentative</div></td>
+          <td class="url"><a href="http://127.0.0.1:8072">http://127.0.0.1:8072</a></td>
+          <td class="ev">Server-Side Request Forgery usually needs a feature that fetches a user-supplied URL (webhooks, image fetchers, PDF renderers). Review any such endpoint manually, ideally with an out-of-band canary.</td>
+          <td class="rem">Covered by manual testing, not this automated pass.</td>
+        </tr></tbody>
+ </table>
+ <h3>Pages crawled</h3><ul class="pg"><li>http://127.0.0.1:8072</li><li>http://127.0.0.1:8072/view?file=home</li><li>http://127.0.0.1:8072/ping?host=x</li><li>http://127.0.0.1:8072/item?id=1</li></ul>
+</div>
+<footer>Generated by Aditya Scan — automated black-box scanner. Verify findings before reporting.</footer>
+</body></html>
