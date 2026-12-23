@@ -162,6 +162,7 @@ lower finding, `0` if clean — handy for CI gates.
 | `--authorized` | Skip the prompt; assert you may scan the target. |
 | `-o FILE` | HTML report path (default `owasp-report.html`). |
 | `--json FILE` | Also write findings as JSON. |
+| `--url URL` / `--urls FILE` | Scan extra URLs/endpoints the crawler can't find (e.g. API endpoints). Repeatable / one per line. |
 | `--max-pages N` | Crawl limit (default 25; `--deep` raises to 1000). **Use `0` for no limit — crawl the whole site.** |
 | `--max-depth N` | Crawl depth (default 2). |
 | `--passive` | No active injection/redirect/form probes. |

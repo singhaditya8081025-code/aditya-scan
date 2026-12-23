@@ -426,6 +426,21 @@ class Scanner:
             print(f"\r  [crawl] {len(self.visited)} pages fetched" + " " * 20)
         return self.visited
 
+    def _seed_extra_urls(self, urls):
+        """Add explicitly supplied URLs (e.g. API endpoints the crawler can't find)
+        to the scan: fetch each for passive checks and queue it for active checks."""
+        added = 0
+        with cf.ThreadPoolExecutor(max_workers=self.args.concurrency) as ex:
+            results = list(ex.map(lambda u: (u, self.get(u)), urls))
+        for url, r in results:
+            self.links.add(url)                      # include in active-check set
+            if not isinstance(r, Exception) and getattr(r, "status_code", None) is not None:
+                if url not in self.page_response:
+                    self.visited.append(url)
+                    self.page_response[url] = r
+                added += 1
+        print(f"[*] Added {added}/{len(urls)} supplied URL(s) to the scan.")
+
     page_response: dict = {}
 
     # -- run ---------------------------------------------------------------
@@ -437,6 +452,8 @@ class Scanner:
         cap_txt = f"max {self.args.max_pages}" if self.args.max_pages > 0 else "no limit"
         print(f"[*] Crawling {self.start_url} ({cap_txt} pages, depth {self.args.max_depth})...")
         self.crawl()
+        if getattr(self.args, "extra_urls", None):
+            self._seed_extra_urls(self.args.extra_urls)
         print(f"[*] Crawled {len(self.visited)} page(s). Running checks...")
 
         # --- build one flat task list so host + page + active checks all overlap ---
@@ -1369,6 +1386,10 @@ def main(argv=None):
                     help="Assert you are authorized to scan the target (skips the prompt).")
     ap.add_argument("-o", "--output", default="aditya-report.html", help="HTML report path.")
     ap.add_argument("--json", dest="json_out", default=None, help="Also write findings as JSON to this path.")
+    ap.add_argument("--url", dest="extra_url", action="append", metavar="URL", default=[],
+                    help="Extra URL/endpoint to scan (repeatable). Use for API endpoints the crawler can't discover.")
+    ap.add_argument("--urls", dest="urls_file", metavar="FILE", default=None,
+                    help="File with one URL/endpoint per line to add to the scan (e.g. API endpoints).")
     ap.add_argument("--max-pages", type=int, default=25,
                     help="Max pages to crawl (default 25; --deep raises to 1000; use 0 for NO limit / whole site).")
     ap.add_argument("--max-depth", type=int, default=2, help="Max crawl depth (default 2).")
@@ -1411,6 +1432,24 @@ def main(argv=None):
         sys.exit("Invalid target URL.")
 
     args.auth_note = authorize(target, args)
+
+    # Collect any explicitly-supplied URLs/endpoints (resolved against the target).
+    extra = list(args.extra_url)
+    if args.urls_file:
+        try:
+            with open(args.urls_file) as fh:
+                extra += [ln.strip() for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
+        except OSError as e:
+            sys.exit(f"Could not read --urls file: {e}")
+    seen_e = set()
+    args.extra_urls = []
+    for u in extra:
+        full = u if u.startswith(("http://", "https://")) else urljoin(target, u)
+        if full not in seen_e:
+            seen_e.add(full)
+            args.extra_urls.append(full)
+    if args.extra_urls:
+        print(f"[*] {len(args.extra_urls)} extra URL(s) supplied — will scan these too.")
 
     # DEEP mode: one command, crank every knob for maximum coverage.
     if args.deep:
