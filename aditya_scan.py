@@ -376,7 +376,9 @@ class Scanner:
         r = self.get(url)
         if isinstance(r, Exception) or not getattr(r, "ok", False):
             return []
-        return re.findall(r"<loc>\s*([^<\s]+)", r.text, re.I)[:self.args.max_pages]
+        locs = re.findall(r"<loc>\s*([^<\s]+)", r.text, re.I)
+        cap = self.args.max_pages if self.args.max_pages > 0 else None
+        return locs[:cap] if cap else locs
 
     # -- crawl -------------------------------------------------------------
     def crawl(self):
@@ -390,11 +392,13 @@ class Scanner:
                 level.append(u)
         link_re = re.compile(r'(?:href|src|action)\s*=\s*["\']([^"\'#]+)', re.I)
         depth = 0
+        # max_pages <= 0 means "no limit" — crawl the whole same-host site
+        page_cap = self.args.max_pages if self.args.max_pages > 0 else float("inf")
         with cf.ThreadPoolExecutor(max_workers=self.args.concurrency) as ex:
-            while level and len(self.visited) < self.args.max_pages:
+            while level and len(self.visited) < page_cap:
                 # fetch every URL at this depth in parallel (big speed-up)
-                room = self.args.max_pages - len(self.visited)
-                batch = level[:room]
+                room = page_cap - len(self.visited)
+                batch = level if room == float("inf") else level[:int(room)]
                 results = list(ex.map(lambda u: (u, self.get(u)), batch))
                 nxt_level = []
                 for url, r in results:
@@ -430,7 +434,8 @@ class Scanner:
         if self._auth_active:
             print(f"[*] {self.auth_desc}")
             self.do_login()
-        print(f"[*] Crawling {self.start_url} (max {self.args.max_pages} pages)...")
+        cap_txt = f"max {self.args.max_pages}" if self.args.max_pages > 0 else "no limit"
+        print(f"[*] Crawling {self.start_url} ({cap_txt} pages, depth {self.args.max_depth})...")
         self.crawl()
         print(f"[*] Crawled {len(self.visited)} page(s). Running checks...")
 
@@ -1364,7 +1369,8 @@ def main(argv=None):
                     help="Assert you are authorized to scan the target (skips the prompt).")
     ap.add_argument("-o", "--output", default="aditya-report.html", help="HTML report path.")
     ap.add_argument("--json", dest="json_out", default=None, help="Also write findings as JSON to this path.")
-    ap.add_argument("--max-pages", type=int, default=25, help="Max pages to crawl (default 25).")
+    ap.add_argument("--max-pages", type=int, default=25,
+                    help="Max pages to crawl (default 25; --deep raises to 1000; use 0 for NO limit / whole site).")
     ap.add_argument("--max-depth", type=int, default=2, help="Max crawl depth (default 2).")
     ap.add_argument("--max-params", type=int, default=6, help="Max params to probe per page (default 6).")
     ap.add_argument("-c", "--concurrency", type=int, default=20, help="Concurrent requests (default 20).")
@@ -1409,9 +1415,12 @@ def main(argv=None):
     # DEEP mode: one command, crank every knob for maximum coverage.
     if args.deep:
         # only raise limits the user didn't deliberately lower
-        args.max_pages = max(args.max_pages, 200)
-        args.max_depth = max(args.max_depth, 4)
-        args.max_params = max(args.max_params, 30)
+        # raise only the limits the user didn't deliberately set higher/unlimited.
+        # max_pages == 0 (unlimited) is kept as-is.
+        if args.max_pages > 0:
+            args.max_pages = max(args.max_pages, 1000)
+        args.max_depth = max(args.max_depth, 6)
+        args.max_params = max(args.max_params, 50)
         args.timeout = max(args.timeout, 20.0)
         args.blind_sqli = True
         print("[*] DEEP scan mode: full crawl, all params, forms, blind SQLi, "

@@ -99,10 +99,18 @@ start report.html        # Windows
 python3 aditya_scan.py https://yourtarget.example.com --authorized --deep -o report.html --json report.json
 ```
 
-`--deep` = maximum coverage in a single run: crawls far (up to 200 pages, depth 4),
+`--deep` = maximum coverage in a single run: crawls far (up to 1000 pages, depth 6),
 pulls extra URLs from `robots.txt` and `sitemap.xml`, probes every parameter, submits
 forms, and runs time-based blind SQLi. It is slower but digs out the real findings.
 Open `report.html` when it finishes.
+
+**Scan the entire site (no page cap):** add `--max-pages 0`. It crawls every
+same-host page it can reach, then checks them all. This can take a long time on
+large sites — add `--delay 0.2` to stay gentle.
+
+```bash
+python3 aditya_scan.py https://yourtarget.example.com --authorized --deep --max-pages 0 -o report.html --json report.json
+```
 
 ### Other usage
 
@@ -154,7 +162,7 @@ lower finding, `0` if clean — handy for CI gates.
 | `--authorized` | Skip the prompt; assert you may scan the target. |
 | `-o FILE` | HTML report path (default `owasp-report.html`). |
 | `--json FILE` | Also write findings as JSON. |
-| `--max-pages N` | Crawl limit (default 25). |
+| `--max-pages N` | Crawl limit (default 25; `--deep` raises to 1000). **Use `0` for no limit — crawl the whole site.** |
 | `--max-depth N` | Crawl depth (default 2). |
 | `--passive` | No active injection/redirect/form probes. |
 | `--blind-sqli` | Also run time-based blind SQL injection probes (slower). |
